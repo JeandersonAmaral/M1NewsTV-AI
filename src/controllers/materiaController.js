@@ -17,6 +17,10 @@ const { validarUrl } =
 const logger =
     require("../utils/logger");
 
+const {
+    analisarMateriaSEO
+} = require("../services/yoastService");
+
 // ========================================
 // IDENTIFICAR FONTE
 // ========================================
@@ -202,6 +206,37 @@ async function gerarMateria(req, res) {
 
         materiaGerada.imagem =
             materiaOriginal.imagem || null;
+
+        // ========================================
+        // 5.2 ANALISAR SEO COM YOAST
+        // ========================================
+
+        logger.info(
+            "Analisando SEO da matéria com YoastSEO.js..."
+        );
+
+        const analiseSEO =
+            analisarMateriaSEO({
+
+                titulo:
+                    materiaGerada.titulo,
+
+                conteudo:
+                    materiaGerada.conteudo,
+
+                slug:
+                    materiaGerada.slug,
+
+                metaDescription:
+                    materiaGerada.meta_descricao,
+
+                focusKeyword:
+                    materiaGerada.frase_chave
+
+            });
+
+        materiaGerada.analiseSEO =
+            analiseSEO;
 
         // ========================================
         // 6. RETORNAR PARA A INTERFACE

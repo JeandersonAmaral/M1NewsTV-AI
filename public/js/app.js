@@ -453,6 +453,15 @@ gerarButton.addEventListener(
 
         textoMateriaOriginal = "";
 
+        if (
+            typeof window.limparAnaliseSEO ===
+            "function"
+        ) {
+
+            window.limparAnaliseSEO();
+
+        }
+
         // ========================================
         // LIMPAR PREVIEW
         // ========================================
@@ -576,6 +585,27 @@ gerarButton.addEventListener(
             atualizarContadorTitulo();
 
             atualizarContadorMeta();
+
+            console.log(
+                "[SEO] Análise recebida:",
+                materia.analiseSEO
+            );
+
+            console.log(
+                "[SEO] Função disponível:",
+                typeof window.exibirAnaliseSEO
+            );
+
+            if (
+                typeof window.exibirAnaliseSEO ===
+                "function"
+            ) {
+
+                window.exibirAnaliseSEO(
+                    materia.analiseSEO
+                );
+
+            }
 
             // ========================================
             // TAGS
