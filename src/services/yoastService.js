@@ -125,7 +125,9 @@ function analisarMateriaSEO({
             assessor.results.filter(
                 resultado =>
                     resultado._identifier !==
-                    "titleWidth"
+                        "titleWidth" &&
+                    resultado._identifier !==
+                        "functionWordsInKeyphrase"
             );
 
         return {
