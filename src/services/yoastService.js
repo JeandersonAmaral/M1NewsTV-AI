@@ -15,22 +15,84 @@ const {
 const yoastPtBR =
     require("../translations/yoast-pt_BR.json");
 
+// ==================================================
+// CARREGAR TRADUÇÕES DO YOAST
+// ==================================================
+
 setLocaleData(
     yoastPtBR.locale_data["wordpress-seo"],
     "wordpress-seo"
 );
+
+// ==================================================
+// MONTAR CONTEÚDO PARA ANÁLISE
+// ==================================================
+
+function montarConteudoParaAnalise({
+    conteudo = "",
+    imagem = "",
+    altText = ""
+}) {
+
+    let conteudoAnalise =
+        String(conteudo || "");
+
+    /*
+     * A imagem de capa não faz parte necessariamente
+     * do HTML do conteúdo original.
+     *
+     * Para que o Yoast possa analisar o ALT da imagem,
+     * adicionamos uma representação temporária da imagem
+     * SOMENTE no conteúdo utilizado pela análise.
+     *
+     * O conteúdo original nunca é alterado.
+     */
+
+    if (imagem) {
+
+        const imagemHTML =
+            `
+<img
+    src="${String(imagem)
+        .replace(/"/g, "&quot;")}"
+    alt="${String(altText || "")
+        .replace(/"/g, "&quot;")}"
+>
+`;
+
+        conteudoAnalise =
+            `${imagemHTML}\n${conteudoAnalise}`;
+    }
+
+    return conteudoAnalise;
+}
+
+// ==================================================
+// ANALISAR SEO
+// ==================================================
 
 function analisarMateriaSEO({
     titulo = "",
     conteudo = "",
     slug = "",
     metaDescription = "",
-    focusKeyword = ""
+    focusKeyword = "",
+    imagem = "",
+    altText = ""
 }) {
+
     try {
+
+        const conteudoParaAnalise =
+            montarConteudoParaAnalise({
+                conteudo,
+                imagem,
+                altText
+            });
+
         const paper =
             new Paper(
-                conteudo,
+                conteudoParaAnalise,
                 {
                     keyword:
                         focusKeyword,
@@ -60,35 +122,36 @@ function analisarMateriaSEO({
         );
 
         const resultados =
-            assessor.results
-                .filter(
-                    resultado =>
-                        resultado._identifier !==
-                        "titleWidth"
-                );
+            assessor.results.filter(
+                resultado =>
+                    resultado._identifier !==
+                    "titleWidth"
+            );
 
         return {
-            sucesso:
-                true,
+            sucesso: true,
             analisadoPor:
                 "YoastSEO.js",
             resultados
         };
+
     } catch (error) {
+
         console.error(
             "[YOAST SEO] Erro ao analisar matéria:",
             error
         );
 
         return {
-            sucesso:
-                false,
+            sucesso: false,
             mensagem:
                 "Não foi possível realizar a análise SEO com o YoastSEO.js.",
             erro:
                 error.message
         };
+
     }
+
 }
 
 module.exports = {

@@ -18,8 +18,8 @@ const logger =
     require("../utils/logger");
 
 const {
-    analisarMateriaSEO
-} = require("../services/yoastService");
+    otimizarMateriaSEO
+} = require("../services/seoOptimizationService");
 
 // ========================================
 // IDENTIFICAR FONTE
@@ -97,8 +97,11 @@ async function listarAutores(req, res) {
             await obterAutoresPermitidos();
 
         return res.json({
+
             sucesso: true,
+
             autores
+
         });
 
     } catch (error) {
@@ -109,10 +112,13 @@ async function listarAutores(req, res) {
         );
 
         return res.status(500).json({
+
             sucesso: false,
+
             mensagem:
                 error.message ||
                 "Não foi possível buscar os autores."
+
         });
 
     }
@@ -135,9 +141,12 @@ async function gerarMateria(req, res) {
     if (!url) {
 
         return res.status(400).json({
+
             sucesso: false,
+
             mensagem:
                 "A URL da matéria é obrigatória."
+
         });
 
     }
@@ -169,7 +178,7 @@ async function gerarMateria(req, res) {
             identificarFonte(url);
 
         // ========================================
-        // 3. ENVIAR INFORMAÇÕES PARA A IA
+        // 3. GERAR INFORMAÇÕES EDITORIAIS
         // ========================================
 
         logger.info(
@@ -178,78 +187,124 @@ async function gerarMateria(req, res) {
 
         const materiaGerada =
             await gerarMateriaIA(
+
                 materiaOriginal.titulo,
+
                 materiaOriginal.texto
+
             );
 
         // ========================================
-        // 4. MONTAR CORPO FINAL
+        // 4. PREPARAR DADOS PARA SEO
         // ========================================
+
+        /*
+         * A imagem original é adicionada antes da
+         * otimização SEO para que o serviço possa
+         * utilizá-la durante a análise.
+         *
+         * O corpo original continua separado e
+         * não é alterado pela IA.
+         */
+
+        materiaGerada.imagem =
+            materiaOriginal.imagem || null;
+
+        // ========================================
+        // 5. OTIMIZAR SEO AUTOMATICAMENTE
+        // ========================================
+
+        logger.info(
+            "Iniciando otimização SEO automática..."
+        );
+
+        const resultadoSEO =
+            await otimizarMateriaSEO({
+
+                materia:
+                    materiaGerada,
+
+                corpoOriginal:
+                    materiaOriginal.html,
+
+                fonte
+
+            });
+
+        // ========================================
+        // 6. APLICAR RESULTADO DA OTIMIZAÇÃO
+        // ========================================
+
+        const materiaOtimizada =
+            resultadoSEO.materia;
+
+        Object.assign(
+            materiaGerada,
+            materiaOtimizada
+        );
+
+        // ========================================
+        // 7. MONTAR CONTEÚDO FINAL
+        // ========================================
+
+        /*
+         * IMPORTANTE:
+         *
+         * O corpo utilizado aqui continua sendo
+         * exatamente o HTML original extraído.
+         *
+         * A otimização SEO não recebe autorização
+         * para alterar esse conteúdo.
+         */
 
         const conteudoFinal =
             montarConteudoFinal(
-                materiaGerada.subtitulo,
-                materiaOriginal.html,
-                fonte
-            );
 
-        // ========================================
-        // 5. ADICIONAR CONTEÚDO AO RESULTADO
-        // ========================================
+                materiaGerada.subtitulo,
+
+                materiaOriginal.html,
+
+                fonte
+
+            );
 
         materiaGerada.conteudo =
             conteudoFinal;
 
         // ========================================
-        // 5.1 MANTER IMAGEM ORIGINAL
+        // 8. MANTER IMAGEM ORIGINAL
         // ========================================
 
         materiaGerada.imagem =
             materiaOriginal.imagem || null;
 
         // ========================================
-        // 5.2 ANALISAR SEO COM YOAST
+        // 9. ANÁLISE SEO FINAL
         // ========================================
-
-        logger.info(
-            "Analisando SEO da matéria com YoastSEO.js..."
-        );
-
-        const analiseSEO =
-            analisarMateriaSEO({
-
-                titulo:
-                    materiaGerada.titulo,
-
-                conteudo:
-                    materiaGerada.conteudo,
-
-                slug:
-                    materiaGerada.slug,
-
-                metaDescription:
-                    materiaGerada.meta_descricao,
-
-                focusKeyword:
-                    materiaGerada.frase_chave
-
-            });
 
         materiaGerada.analiseSEO =
-            analiseSEO;
+            resultadoSEO.analiseSEO;
 
         // ========================================
-        // 6. RETORNAR PARA A INTERFACE
+        // 10. LOG FINAL
         // ========================================
 
         logger.info(
             `Matéria processada: ${materiaGerada.titulo}`
         );
 
+        // ========================================
+        // 11. RETORNAR PARA A INTERFACE
+        // ========================================
+
         return res.json({
+
             sucesso: true,
+
             materiaOriginal,
+
             materiaGerada
+
         });
 
     } catch (error) {
@@ -260,10 +315,13 @@ async function gerarMateria(req, res) {
         );
 
         return res.status(500).json({
+
             sucesso: false,
+
             mensagem:
                 error.message ||
                 "Erro ao processar a matéria."
+
         });
 
     }
@@ -330,8 +388,11 @@ async function regenerarCampo(req, res) {
 
         const resultado =
             await regenerarCampoIA(
+
                 campo,
+
                 materia
+
             );
 
         // ========================================
@@ -400,9 +461,12 @@ async function enviarMateria(req, res) {
     if (!titulo) {
 
         return res.status(400).json({
+
             sucesso: false,
+
             mensagem:
                 "O título da matéria é obrigatório."
+
         });
 
     }
@@ -410,18 +474,21 @@ async function enviarMateria(req, res) {
     if (!conteudo) {
 
         return res.status(400).json({
+
             sucesso: false,
+
             mensagem:
                 "O conteúdo da matéria está vazio."
+
         });
 
     }
 
-    // ========================================
-    // ENVIAR MATÉRIA
-    // ========================================
-
     try {
+
+        // ========================================
+        // ENVIAR MATÉRIA
+        // ========================================
 
         logger.info(
             `Enviando matéria para o WordPress: ${titulo}`
@@ -431,19 +498,33 @@ async function enviarMateria(req, res) {
             await enviarMateriaParaWordPress({
 
                 titulo,
+
                 conteudo,
+
                 descricao,
+
                 slug,
+
                 tags,
+
                 categorias,
+
                 frase_chave,
+
                 meta_descricao,
+
                 imagem,
+
                 imagem_titulo,
+
                 alt_text,
+
                 imagem_legenda,
+
                 imagem_descricao,
+
                 autorId,
+
                 destino
 
             });

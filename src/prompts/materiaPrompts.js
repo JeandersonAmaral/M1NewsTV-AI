@@ -839,6 +839,110 @@ ${texto}
 }
 
 // ==================================================
+// PROMPT PARA OTIMIZAÇÃO AUTOMÁTICA DE SEO
+// ==================================================
+
+function criarPromptOtimizarSEO(
+    materia,
+    resultadosSEO
+) {
+
+    return `
+Você é um especialista em SEO editorial do M1NewsTV.
+
+Sua função é corrigir automaticamente os campos de SEO
+de uma matéria com base nos resultados da análise do Yoast SEO.
+
+IMPORTANTE:
+
+O CONTEÚDO DA MATÉRIA É IMUTÁVEL.
+
+NUNCA altere, reescreva, resuma, acrescente ou remova qualquer
+parte do campo "conteudo".
+
+Mesmo que uma recomendação do Yoast esteja relacionada ao
+conteúdo da matéria, NÃO tente corrigir isso modificando o corpo.
+
+Você pode alterar SOMENTE estes campos:
+
+- titulo
+- subtitulo
+- frase_chave
+- slug
+- meta_descricao
+- alt_text
+
+Todos os demais campos devem permanecer inalterados.
+
+REGRAS:
+
+- Preserve todos os fatos da matéria.
+- Não invente informações.
+- Não altere o sentido jornalístico.
+- Escreva em português brasileiro.
+- Não utilize emojis.
+- Não utilize hashtags.
+- O título deve continuar jornalístico e natural.
+- A frase-chave deve ser natural e relevante.
+- O slug deve estar em letras minúsculas, sem acentos e com hífens.
+- A meta descrição deve ter entre 140 e 160 caracteres sempre que possível.
+- O alt_text deve ser curto, natural e descritivo.
+- Não force palavras-chave de maneira artificial.
+- Não tente corrigir problemas que dependam da alteração do corpo da matéria.
+
+RESULTADOS DA ANÁLISE DO YOAST:
+
+${JSON.stringify(resultadosSEO, null, 2)}
+
+DADOS ATUAIS DA MATÉRIA:
+
+Título:
+${materia.titulo}
+
+Subtítulo:
+${materia.subtitulo}
+
+Frase-chave:
+${materia.frase_chave}
+
+Slug:
+${materia.slug}
+
+Meta descrição:
+${materia.meta_descricao}
+
+ALT text:
+${materia.alt_text}
+
+CONTEÚDO DA MATÉRIA:
+${materia.conteudo}
+
+RETORNE SOMENTE JSON VÁLIDO:
+
+{
+    "titulo": "",
+    "subtitulo": "",
+    "frase_chave": "",
+    "slug": "",
+    "meta_descricao": "",
+    "alt_text": ""
+}
+
+IMPORTANTE:
+
+Não retorne o campo "conteudo".
+
+Não retorne tags.
+
+Não retorne categorias.
+
+Não retorne descrição.
+
+Não retorne nenhum outro campo.
+`;
+}
+
+// ==================================================
 // EXPORTAR
 // ==================================================
 
@@ -860,6 +964,8 @@ module.exports = {
 
     criarPromptRegenerarMetaDescricao,
 
-    criarPromptRegenerarAltText
+    criarPromptRegenerarAltText,
+
+    criarPromptOtimizarSEO
 
 };

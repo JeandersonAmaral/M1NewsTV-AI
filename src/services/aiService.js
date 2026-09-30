@@ -12,7 +12,8 @@ const {
     criarPromptRegenerarFraseChave,
     criarPromptRegenerarSlug,
     criarPromptRegenerarMetaDescricao,
-    criarPromptRegenerarAltText
+    criarPromptRegenerarAltText,
+    criarPromptOtimizarSEO
 } = require("../prompts/materiaPrompts");
 
 // ==================================================
@@ -179,7 +180,7 @@ async function chamarIA(
                     },
 
                     max_completion_tokens:
-                        8192
+                        4096
 
                 });
 
@@ -249,6 +250,85 @@ async function chamarIA(
 
     }
 
+}
+
+// ==================================================
+// OTIMIZAR CAMPOS PARA SEO
+// ==================================================
+
+async function otimizarCamposSEO(
+    materia,
+    resultadosSEO
+) {
+
+    const prompt =
+        criarPromptOtimizarSEO(
+            materia,
+            resultadosSEO
+        );
+
+    logger.info(
+        "Solicitando otimização SEO automática à IA..."
+    );
+
+    const response =
+        await chamarIA(
+            prompt
+        );
+
+    const textoResposta =
+        limparJson(
+            response.text
+        );
+
+    let resultado;
+
+    try {
+
+        resultado =
+            JSON.parse(
+                textoResposta
+            );
+
+    } catch (error) {
+
+        logger.error(
+            "A IA não retornou um JSON válido para otimização SEO.",
+            textoResposta
+        );
+
+        throw new Error(
+            "A IA não retornou uma resposta válida para otimização SEO."
+        );
+
+    }
+
+    const camposPermitidos = [
+        "titulo",
+        "subtitulo",
+        "frase_chave",
+        "slug",
+        "meta_descricao",
+        "alt_text"
+    ];
+
+    const resultadoSeguro = {};
+
+    for (
+        const campo
+        of camposPermitidos
+    ) {
+
+        resultadoSeguro[campo] =
+            String(
+                resultado[campo] ??
+                materia[campo] ??
+                ""
+            ).trim();
+
+    }
+
+    return resultadoSeguro;
 }
 
 // ==================================================
@@ -811,6 +891,7 @@ async function gerarMateria(
 module.exports = {
 
     gerarMateria,
-    regenerarCampo
+    regenerarCampo,
+    otimizarCamposSEO
 
 };
