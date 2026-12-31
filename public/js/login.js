@@ -103,7 +103,7 @@ loginForm.addEventListener(
         } catch (error) {
 
             console.error(
-                "Erro ao realizar login:",
+                "Erro ao acessar a conta:",
                 error
             );
 

@@ -1,9 +1,14 @@
-const WORDPRESS_URL = process.env.WORDPRESS_URL;
+const WORDPRESS_URL = (process.env.WORDPRESS_URL || "https://m1newstv.com").replace(/\/+$/, "");
+// Impede o uso acidental do portal Maricá ON pelo assistente da M1.
+if (/(^|\.)maricaon\.com(?:\.br)?$/i.test(new URL(WORDPRESS_URL).hostname)) {
+    throw new Error("Configure o WordPress da M1NewsTV, não o Maricá ON.");
+}
 const WORDPRESS_USER = process.env.WORDPRESS_USER;
 const WORDPRESS_APP_PASSWORD = process.env.WORDPRESS_APP_PASSWORD;
 
 const sharp = require("sharp");
 const logger = require("../utils/logger");
+const agendamento = require("../../public/js/modules/agendamento");
 
 const {
     AUTORES_PERMITIDOS,
@@ -75,6 +80,8 @@ async function obterAutoresPermitidos() {
     const usuarios =
         await response.json();
 
+    if (!Array.isArray(usuarios)) throw new Error("Resposta inválida ao listar autores.");
+
     const autores =
         AUTORES_PERMITIDOS
             .map(id =>
@@ -89,30 +96,35 @@ async function obterAutoresPermitidos() {
                 name: usuario.name
             }));
 
+    if (!autores.length) throw new Error("Nenhum autor autorizado no WordPress.");
     return autores;
 }
 
-// ========================================
-// VALIDAR AUTOR
-// ========================================
-
-function validarAutor(autorId) {
-    const id =
-        Number(autorId);
-
-    if (!Number.isInteger(id)) {
-        throw new Error(
-            "Autor inválido."
-        );
+async function validarAutor(autorId) {
+    const autores = await obterAutoresPermitidos();
+    const padrao = autores.find(a => a.id === AUTOR_PADRAO)?.id || autores[0].id;
+    const id = Number(autorId ?? padrao);
+    if (!Number.isSafeInteger(id) || !autores.some(a => a.id === id)) {
+        throw new Error("O autor selecionado não está autorizado no WordPress da M1NewsTV.");
     }
-
-    if (!AUTORES_PERMITIDOS.includes(id)) {
-        throw new Error(
-            "O autor selecionado não está autorizado."
-        );
-    }
-
     return id;
+}
+
+async function obterCategoriasDisponiveis() {
+    const categorias = [];
+    let pagina = 1;
+    let totalPaginas = 1;
+    do {
+        const response = await fetch(WORDPRESS_URL + "/wp-json/wp/v2/categories?per_page=100&hide_empty=false&orderby=name&order=asc&page=" + pagina,
+            { headers: getJsonHeaders() });
+        if (!response.ok) throw new Error("Não foi possível carregar as categorias do WordPress.");
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Resposta inválida ao carregar categorias.");
+        categorias.push(...data.map(c => ({ id: c.id, name: c.name, parent: c.parent })));
+        totalPaginas = Number(response.headers.get("x-wp-totalpages")) || 1;
+        pagina++;
+    } while (pagina <= totalPaginas);
+    return categorias;
 }
 
 // ========================================
@@ -239,52 +251,6 @@ async function obterOuCriarTag(nome) {
     }
 
     return data.id;
-}
-
-// ========================================
-// BUSCAR CATEGORIA
-// ========================================
-
-async function obterCategoria(nome) {
-
-    const response = await fetch(
-        `${WORDPRESS_URL}/wp-json/wp/v2/categories?search=${encodeURIComponent(nome)}&per_page=100`,
-        {
-            method: "GET",
-            headers: {
-                "Authorization":
-                    getAuthHeader()
-            }
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error(
-            "Não foi possível buscar a categoria: " +
-            nome
-        );
-    }
-
-    const categorias =
-        await response.json();
-
-    const categoria =
-        categorias.find(
-            item =>
-                item.name.toLowerCase() ===
-                nome.toLowerCase()
-        );
-
-    if (!categoria) {
-
-        logger.warn(
-            `Categoria não encontrada no WordPress: ${nome}`
-        );
-
-        return null;
-    }
-
-    return categoria.id;
 }
 
 // ========================================
@@ -617,23 +583,37 @@ async function enviarImagemParaWordPress(
 
 async function enviarMateriaParaWordPress(materia) {
 
+    const errosSEO = require("../../public/js/modules/limites").violacoes(materia);
+    if (errosSEO.length) throw new Error(errosSEO.map(e => e.mensagem).join("\n"));
+
+    const destino = materia.destino === "future" ? "future" :
+        materia.destino === "publish" ? "publish" : "draft";
+    if (destino === "future") agendamento.validar(materia.dataAgendamento);
+
     const headers =
         getJsonHeaders();
 
     const autorId =
-        validarAutor(
-            materia.autorId ?? AUTOR_PADRAO
-        );
-
-    const destino =
-        materia.destino === "publish"
-            ? "publish"
-            : "draft";
+        await validarAutor(materia.autorId);
+    const categoriaIds = [...new Set(Array.isArray(materia.categorias) ? materia.categorias : [])];
+    const primaria = materia.categoriaPrimaria;
+    if (!categoriaIds.length || categoriaIds.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+        !categoriaIds.includes(primaria)) {
+        throw new Error("Escolha uma categoria primária entre as categorias selecionadas.");
+    }
+    const existentes = new Set((await obterCategoriasDisponiveis()).map(c => c.id));
+    if (categoriaIds.some(id => !existentes.has(id))) {
+        throw new Error("Uma categoria foi removida do WordPress. Gere a matéria novamente para atualizar a lista.");
+    }
+    const integracao = await fetch(WORDPRESS_URL + "/wp-json/m1newstv-ai/v1/categoria-primaria", { headers });
+    if (!integracao.ok || (await integracao.json()).disponivel !== true) {
+        throw new Error("Ative os plugins Yoast SEO e M1NewsTV AI — Categoria primária e Yoast REST no WordPress antes de enviar.");
+    }
 
     logger.info(
         destino === "publish"
             ? `Publicando post: ${materia.titulo}`
-            : `Criando rascunho: ${materia.titulo}`
+            : destino === "future" ? `Agendando post: ${materia.titulo}` : `Criando rascunho: ${materia.titulo}`
     );
 
     // ========================================
@@ -664,33 +644,6 @@ async function enviarMateriaParaWordPress(materia) {
     // ========================================
     // CATEGORIAS
     // ========================================
-
-    const categoriaIds = [];
-
-    if (Array.isArray(materia.categorias)) {
-
-        for (
-            const categoria
-            of materia.categorias
-        ) {
-
-            if (
-                !categoria ||
-                !categoria.trim()
-            ) {
-                continue;
-            }
-
-            const id =
-                await obterCategoria(
-                    categoria.trim()
-                );
-
-            if (id) {
-                categoriaIds.push(id);
-            }
-        }
-    }
 
     // ========================================
     // IMAGEM DESTACADA
@@ -753,12 +706,13 @@ async function enviarMateriaParaWordPress(materia) {
             materia.slug || "",
 
         status:
-            destino,
+            "draft",
 
         author:
             autorId,
 
         meta: {
+            _yoast_wpseo_primary_category: String(primaria),
 
             _yoast_wpseo_focuskw:
                 materia.frase_chave || "",
@@ -813,7 +767,7 @@ async function enviarMateriaParaWordPress(materia) {
             }
         );
 
-    const data =
+    let data =
         await response.json();
 
     // ========================================
@@ -822,12 +776,7 @@ async function enviarMateriaParaWordPress(materia) {
 
     if (!response.ok) {
 
-        logger.error(
-            destino === "publish"
-                ? "WordPress recusou a publicação do post:"
-                : "WordPress recusou a criação do rascunho:",
-            data
-        );
+        logger.error("WordPress recusou a criação inicial do rascunho:", data);
 
         throw new Error(
             data.message ||
@@ -843,10 +792,69 @@ async function enviarMateriaParaWordPress(materia) {
     // SUCESSO
     // ========================================
 
+    // Confirma que o Yoast recebeu o ID, antes de publicar ou agendar.
+    const confirmaPrimaria = post => Number(post?.meta?._yoast_wpseo_primary_category) === primaria &&
+        Array.isArray(post.categories) && categoriaIds.every(id => post.categories.includes(id)) &&
+        String(post.meta?._yoast_wpseo_focuskw || "") === (materia.frase_chave || "") &&
+        String(post.meta?._yoast_wpseo_metadesc || "") === (materia.meta_descricao || "");
+    const id = data.id;
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Resposta inválida do WordPress. Confira os rascunhos antes de reenviar.");
+    const endpoint = WORDPRESS_URL + "/wp-json/wp/v2/posts/" + id;
+    let confirmado = false;
+    try {
+        const verificacao = await fetch(endpoint + "?context=edit&_fields=id,meta,categories,status,link", { headers });
+        confirmado = verificacao.ok && confirmaPrimaria(await verificacao.json());
+    } catch (erro) {
+        // O post já existe; a mensagem abaixo identifica o rascunho.
+    }
+    if (!confirmado) {
+        throw new Error("Post ID " + id + " criado como rascunho, mas a categoria primária ou os campos do Yoast SEO não foram confirmados. Confira no WordPress e não reenvie a mesma matéria.");
+    }
+    if (destino === "publish") {
+        let publicacao;
+        try {
+            publicacao = await fetch(endpoint, {
+                method: "POST", headers, body: JSON.stringify({ status: "publish" })
+            });
+            data = await publicacao.json();
+        } catch (erro) {
+            throw new Error("Post ID " + id + ": não foi possível confirmar a publicação. Confira no WordPress antes de reenviar.");
+        }
+        if (!publicacao.ok || data.status !== "publish") {
+            throw new Error("Post ID " + id + " criado, mas o WordPress não confirmou a publicação. Confira no painel antes de reenviar.");
+        }
+    }
+
+    if (destino === "future") {
+        let dataAgendada;
+        try {
+            // Revalida após o upload da imagem e a confirmação do Yoast.
+            dataAgendada = agendamento.validar(materia.dataAgendamento);
+        } catch (erro) {
+            throw new Error("Post ID " + id + " criado como rascunho. " + erro.message + " Ajuste a data no WordPress; não reenvie a mesma matéria.");
+        }
+
+        let resposta;
+        try {
+            resposta = await fetch(endpoint, {
+                method: "POST", headers,
+                body: JSON.stringify({ status: "future", date_gmt: dataAgendada.date_gmt })
+            });
+            data = await resposta.json();
+        } catch (erro) {
+            throw new Error("Post ID " + id + ": não foi possível confirmar o agendamento. Confira no WordPress antes de reenviar.");
+        }
+        if (!resposta.ok || data?.status !== "future" || data.date_gmt !== dataAgendada.date_gmt) {
+            throw new Error("Post ID " + id + " criado, mas o WordPress não confirmou a data e o status do agendamento. Confira no painel antes de reenviar.");
+        }
+        // O permalink público ainda não está disponível.
+        data.link = WORDPRESS_URL + "/wp-admin/post.php?post=" + id + "&action=edit";
+    }
+
     logger.info(
         destino === "publish"
             ? `Post publicado com sucesso. ID ${data.id}`
-            : `Rascunho criado com sucesso. ID ${data.id}`
+            : destino === "future" ? `Post agendado com sucesso. ID ${data.id}` : `Rascunho criado com sucesso. ID ${data.id}`
     );
 
     return data;
@@ -860,5 +868,6 @@ async function enviarMateriaParaWordPress(materia) {
 module.exports = {
     enviarMateriaParaWordPress,
     baixarImagem,
-    obterAutoresPermitidos
+    obterAutoresPermitidos,
+    obterCategoriasDisponiveis
 };

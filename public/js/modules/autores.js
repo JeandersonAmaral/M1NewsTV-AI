@@ -61,6 +61,7 @@ async function carregarAutores() {
         }
 
         autorSelect.innerHTML = "";
+        autorSelect.dataset.defaultAuthor = String(data.autorPadrao || "");
 
         data.autores.forEach(
             autor => {
@@ -77,7 +78,7 @@ async function carregarAutores() {
                     autor.name;
 
                 if (
-                    Number(autor.id) === 58
+                    Number(autor.id) === Number(data.autorPadrao)
                 ) {
 
                     option.selected =
@@ -101,7 +102,7 @@ async function carregarAutores() {
             );
 
             autorSelect.innerHTML =
-                '<option value="58">M1NewsTV AI</option>';
+                '<option value="">Autores indisponíveis</option>';
 
         }
 
@@ -113,7 +114,7 @@ async function carregarAutores() {
         );
 
         autorSelect.innerHTML =
-            '<option value="58">M1NewsTV AI</option>';
+            '<option value="">Autores indisponíveis</option>';
 
     }
 

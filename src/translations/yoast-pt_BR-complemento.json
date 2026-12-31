@@ -1,0 +1,142 @@
+{
+  "%1$s That's more than the recommended maximum of %2$d time for a text of this length. %3$sDon't overoptimize%4$s!": [
+    "%1$s Isso está acima do máximo recomendado de %2$d vez para um texto deste tamanho. %3$sEvite otimização excessiva%4$s!",
+    "%1$s Isso está acima do máximo recomendado de %2$d vezes para um texto deste tamanho. %3$sEvite otimização excessiva%4$s!"
+  ],
+  "%1$s That's way more than the recommended maximum of %2$d time for a text of this length. %3$sDon't overoptimize%4$s!": [
+    "%1$s Isso está muito acima do máximo recomendado de %2$d vez para um texto deste tamanho. %3$sEvite otimização excessiva%4$s!",
+    "%1$s Isso está muito acima do máximo recomendado de %2$d vezes para um texto deste tamanho. %3$sEvite otimização excessiva%4$s!"
+  ],
+  "%1$s: %2$sPlease add both a keyphrase and an SEO title beginning with the keyphrase%3$s.": [
+    "%1$s: %2$sAdicione uma frase-chave e um título SEO que comece com ela%3$s."
+  ],
+  "%1$s: The exact match of the focus keyphrase appears at the beginning of the SEO title. Good job!": [
+    "%1$s: A frase-chave foco aparece exatamente no início do título SEO. Bom trabalho!"
+  ],
+  "%1$s: The focus keyphrase appears at the beginning of the SEO title. Good job!": [
+    "%1$s: A frase-chave foco aparece no início do título SEO. Bom trabalho!"
+  ],
+  "%1$s: Title does not begin with the focus keyphrase. %2$sMove your focus keyphrase to the beginning of the title%3$s.": [
+    "%1$s: O título não começa com a frase-chave foco. %2$sMova a frase-chave para o início do título%3$s."
+  ],
+  "%1$sCompeting links%3$s: You have a link which uses your keyphrase or synonym as its anchor text. %2$sFix that%3$s!": [
+    "%1$sLinks concorrentes%3$s: Há um link que usa a frase-chave ou um sinônimo como texto âncora. %2$sCorrija isso%3$s!"
+  ],
+  "%1$sKeyphrase density%2$s: The keyphrase was found %3$d time.": [
+    "%1$sDensidade da frase-chave%2$s: A frase-chave foi encontrada %3$d vez.",
+    "%1$sDensidade da frase-chave%2$s: A frase-chave foi encontrada %3$d vezes."
+  ],
+  "%1$sKeyphrase density%3$s: %2$sPlease add both a keyphrase and some text containing the keyphrase%3$s.": [
+    "%1$sDensidade da frase-chave%3$s: %2$sAdicione uma frase-chave e um texto que a contenha%3$s."
+  ],
+  "%1$sKeyphrase in image alt attributes%2$s: Good job!": [
+    "%1$sFrase-chave no texto alternativo da imagem%2$s: Bom trabalho!"
+  ],
+  "%1$sKeyphrase in image alt attributes%3$s: Images on this page do not have alt attributes with at least half of the words from your keyphrase. %2$sFix that%3$s!": [
+    "%1$sFrase-chave no texto alternativo da imagem%3$s: Os textos alternativos das imagens não contêm pelo menos metade das palavras da frase-chave. %2$sCorrija isso%3$s!"
+  ],
+  "%1$sKeyphrase in introduction%3$s: %2$sPlease add both a keyphrase and an introduction containing the keyphrase%3$s.": [
+    "%1$sFrase-chave na introdução%3$s: %2$sAdicione uma frase-chave e uma introdução que a contenha%3$s."
+  ],
+  "%1$sKeyphrase in meta description%3$s: %2$sPlease add both a keyphrase and a meta description containing the keyphrase%3$s.": [
+    "%1$sFrase-chave na meta descrição%3$s: %2$sAdicione uma frase-chave e uma meta descrição que a contenha%3$s."
+  ],
+  "%1$sKeyphrase in slug%3$s: %2$sPlease add both a keyphrase and a slug containing the keyphrase%3$s.": [
+    "%1$sFrase-chave no endereço amigável%3$s: %2$sAdicione uma frase-chave e um endereço amigável que a contenha%3$s."
+  ],
+  "%1$sKeyphrase in subheading%3$s: %2$sPlease add both a keyphrase and some text to receive relevant feedback%3$s.": [
+    "%1$sFrase-chave nos subtítulos%3$s: %2$sAdicione uma frase-chave e um texto para receber recomendações relevantes%3$s."
+  ],
+  "%1$sKeyphrase in subheading%3$s: You are not using any higher-level subheadings containing the keyphrase or its synonyms. %2$sFix that%3$s!": [
+    "%1$sFrase-chave nos subtítulos%3$s: Nenhum subtítulo de nível superior contém a frase-chave ou seus sinônimos. %2$sCorrija isso%3$s!"
+  ],
+  "%1$sMeta description length%3$s: No meta description has been specified. Search engines will display copy from the page instead. %2$sMake sure to write one%3$s!": [
+    "%1$sTamanho da meta descrição%3$s: Nenhuma meta descrição foi definida. Os mecanismos de busca exibirão um trecho da página. %2$sEscreva uma meta descrição%3$s!"
+  ],
+  "%1$sText length%3$s: %2$sPlease add some content%3$s.": [
+    "%1$sTamanho do texto%3$s: %2$sAdicione algum conteúdo%3$s."
+  ],
+  "%2$s That's less than the recommended minimum of %1$d character. %3$sMake it longer%4$s!": [
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d caractere. %3$sAlongue a frase-chave%4$s!",
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d caracteres. %3$sAlongue a frase-chave%4$s!"
+  ],
+  "%2$s That's less than the recommended minimum of %1$d word. %3$sMake it longer%4$s!": [
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d palavra. %3$sAlongue a frase-chave%4$s!",
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d palavras. %3$sAlongue a frase-chave%4$s!"
+  ],
+  "%2$s That's more than the recommended maximum of %1$d character. %3$sMake it shorter%4$s!": [
+    "%2$s Isso está acima do máximo recomendado de %1$d caractere. %3$sEncurte a frase-chave%4$s!",
+    "%2$s Isso está acima do máximo recomendado de %1$d caracteres. %3$sEncurte a frase-chave%4$s!"
+  ],
+  "%2$s That's more than the recommended maximum of %1$d word. %3$sMake it shorter%4$s!": [
+    "%2$s Isso está acima do máximo recomendado de %1$d palavra. %3$sEncurte a frase-chave%4$s!",
+    "%2$s Isso está acima do máximo recomendado de %1$d palavras. %3$sEncurte a frase-chave%4$s!"
+  ],
+  "%2$s That's way less than the recommended minimum of %1$d character. %3$sMake it longer%4$s!": [
+    "%2$s Isso está muito abaixo do mínimo recomendado de %1$d caractere. %3$sAlongue a frase-chave%4$s!",
+    "%2$s Isso está muito abaixo do mínimo recomendado de %1$d caracteres. %3$sAlongue a frase-chave%4$s!"
+  ],
+  "%2$s That's way less than the recommended minimum of %1$d word. %3$sMake it longer%4$s!": [
+    "%2$s Isso está muito abaixo do mínimo recomendado de %1$d palavra. %3$sAlongue a frase-chave%4$s!",
+    "%2$s Isso está muito abaixo do mínimo recomendado de %1$d palavras. %3$sAlongue a frase-chave%4$s!"
+  ],
+  "%2$s That's way more than the recommended maximum of %1$d character. %3$sMake it shorter%4$s!": [
+    "%2$s Isso está muito acima do máximo recomendado de %1$d caractere. %3$sEncurte a frase-chave%4$s!",
+    "%2$s Isso está muito acima do máximo recomendado de %1$d caracteres. %3$sEncurte a frase-chave%4$s!"
+  ],
+  "%2$s That's way more than the recommended maximum of %1$d word. %3$sMake it shorter%4$s!": [
+    "%2$s Isso está muito acima do máximo recomendado de %1$d palavra. %3$sEncurte a frase-chave%4$s!",
+    "%2$s Isso está muito acima do máximo recomendado de %1$d palavras. %3$sEncurte a frase-chave%4$s!"
+  ],
+  "%2$s This is below the recommended minimum of %1$d character. %3$sAdd more content%4$s.": [
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d caractere. %3$sAdicione mais conteúdo%4$s.",
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d caracteres. %3$sAdicione mais conteúdo%4$s."
+  ],
+  "%2$s This is below the recommended minimum of %1$d word. %3$sAdd more content%4$s.": [
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d palavra. %3$sAdicione mais conteúdo%4$s.",
+    "%2$s Isso está abaixo do mínimo recomendado de %1$d palavras. %3$sAdicione mais conteúdo%4$s."
+  ],
+  "%2$s This is far below the recommended minimum of %1$d character. %3$sAdd more content%4$s.": [
+    "%2$s Isso está muito abaixo do mínimo recomendado de %1$d caractere. %3$sAdicione mais conteúdo%4$s.",
+    "%2$s Isso está muito abaixo do mínimo recomendado de %1$d caracteres. %3$sAdicione mais conteúdo%4$s."
+  ],
+  "%2$s This is slightly below the recommended minimum of %1$d character. %3$sAdd more content%4$s.": [
+    "%2$s Isso está um pouco abaixo do mínimo recomendado de %1$d caractere. %3$sAdicione mais conteúdo%4$s.",
+    "%2$s Isso está um pouco abaixo do mínimo recomendado de %1$d caracteres. %3$sAdicione mais conteúdo%4$s."
+  ],
+  "%2$s This is slightly below the recommended minimum of %1$d word. %3$sAdd more content%4$s.": [
+    "%2$s Isso está um pouco abaixo do mínimo recomendado de %1$d palavra. %3$sAdicione mais conteúdo%4$s.",
+    "%2$s Isso está um pouco abaixo do mínimo recomendado de %1$d palavras. %3$sAdicione mais conteúdo%4$s."
+  ],
+  "%2$sKeyphrase length%3$s: The keyphrase contains %1$d character.": [
+    "%2$sTamanho da frase-chave%3$s: A frase-chave contém %1$d caractere.",
+    "%2$sTamanho da frase-chave%3$s: A frase-chave contém %1$d caracteres."
+  ],
+  "%2$sKeyphrase length%3$s: The keyphrase contains %1$d word.": [
+    "%2$sTamanho da frase-chave%3$s: A frase-chave contém %1$d palavra.",
+    "%2$sTamanho da frase-chave%3$s: A frase-chave contém %1$d palavras."
+  ],
+  "%2$sText length%3$s: The text contains %1$d character.": [
+    "%2$sTamanho do texto%3$s: O texto contém %1$d caractere.",
+    "%2$sTamanho do texto%3$s: O texto contém %1$d caracteres."
+  ],
+  "%3$sKeyphrase in image alt attributes%5$s: Out of %2$d images on this page, %1$d have alt attributes with words from your keyphrase or synonyms. That's a bit much. %4$sOnly include the keyphrase or its synonyms when it really fits the image%5$s.": [
+    "%3$sFrase-chave no texto alternativo da imagem%5$s: Das %2$d imagens desta página, %1$d têm textos alternativos com palavras da frase-chave ou sinônimos. Isso é um pouco excessivo. %4$sUse a frase-chave ou seus sinônimos apenas quando forem adequados à imagem%5$s."
+  ],
+  "%3$sKeyphrase in image alt attributes%5$s: Out of %2$d images on this page, only %1$d has an alt attribute that reflects the topic of your text. %4$sAdd your keyphrase or synonyms to the alt tags of more relevant images%5$s!": [
+    "%3$sFrase-chave no texto alternativo da imagem%5$s: Das %2$d imagens desta página, apenas %1$d tem texto alternativo que reflete o tema do conteúdo. %4$sAdicione a frase-chave ou sinônimos aos textos alternativos de mais imagens relevantes%5$s!",
+    "%3$sFrase-chave no texto alternativo da imagem%5$s: Das %2$d imagens desta página, apenas %1$d têm textos alternativos que refletem o tema do conteúdo. %4$sAdicione a frase-chave ou sinônimos aos textos alternativos de mais imagens relevantes%5$s!"
+  ],
+  "Edit your SEO title": [
+    "Editar o título SEO"
+  ],
+  "Edit your keyphrase": [
+    "Editar a frase-chave"
+  ],
+  "Edit your meta description": [
+    "Editar a meta descrição"
+  ],
+  "Edit your slug": [
+    "Editar o endereço amigável (slug)"
+  ]
+}

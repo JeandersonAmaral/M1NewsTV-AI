@@ -222,6 +222,7 @@ async function regenerarCampo(
         obterValor(
             novoValor
         );
+        window.atualizarContadoresSEO();
 
     } catch (error) {
 
@@ -450,8 +451,9 @@ gerarButton.addEventListener(
         // ========================================
 
         limparImagem();
-
+        window.materiaFicticia = false;
         textoMateriaOriginal = "";
+        document.getElementById("dataAgendamento").value = "";
 
         if (
             typeof window.limparAnaliseSEO ===
@@ -469,8 +471,10 @@ gerarButton.addEventListener(
         enviarButton.disabled =
             false;
 
-        enviarButton.textContent =
-            "Enviar";
+        window.m1NewsSincronizarDestino();
+        document.getElementById("abrirRascunho")?.remove();
+        enviarButton.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        enviarButton.classList.add("bg-slate-950", "hover:bg-slate-800", "dark:bg-white", "dark:hover:bg-gray-200");
 
         try {
 
@@ -545,7 +549,7 @@ gerarButton.addEventListener(
             definirMetadadosImagem(
                 tagsImagem,
                 materia.alt_text || "",
-                tagsImagem,
+                data.materiaOriginal?.imagem_credito || "",
                 tagsImagem
             );
 
@@ -619,6 +623,8 @@ gerarButton.addEventListener(
             // CATEGORIAS
             // ========================================
 
+            renderizarCategorias(data.categoriasDisponiveis || []);
+            document.getElementById("autorizacaoConteudo").checked = false;
             marcarCategorias(
                 materia.categorias || []
             );
@@ -669,3 +675,5 @@ gerarButton.addEventListener(
 atualizarContadorTitulo();
 
 atualizarContadorMeta();
+
+window.m1NewsSincronizarDestino();

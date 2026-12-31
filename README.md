@@ -1,5 +1,23 @@
 # M1News AI
 
+
+**Versão atual: 2.9.0** — [Histórico de versões](CHANGELOG.md).
+
+## Atualização 2.9.0 — instalação e integração
+
+Esta versão incorpora as melhorias da Maricá ON AI 1.5.0 sem trocar a identidade nem o fluxo editorial da M1NewsTV. O mecanismo de otimização local YoastSEO.js permanece ativo.
+
+1. Preserve seu arquivo .env, MongoDB, JWT e credenciais WordPress/Groq da M1NewsTV. Não use o .env de outro portal. Nenhuma nova dependência foi adicionada.
+2. No WordPress da M1NewsTV, mantenha o Yoast SEO ativo e instale o plugin **M1NewsTV AI — Categoria primária e Yoast REST** (`wordpress/m1newstv-ai-yoast/`). Ele registra os três campos REST necessários e a rota autenticada `/wp-json/m1newstv-ai/v1/categoria-primaria`.
+3. Instale também **M1NewsTV — Recalcular SEO de Matérias** (`wordpress/m1newstv-recalcular-seo-materias/`). Faça backup, teste uma matéria em Ferramentas → M1NewsTV — SEO de Matérias e, se estiver correto, abra Posts → Todos os posts e ative a análise automática. O modo automático roda com o painel aberto, não em cron; as notas dependem da análise verdadeira do Yoast.
+4. Rode `npm test` e `npm start`. Na matéria, escolha pelo menos uma categoria real; se houver mais de uma, confirme a categoria primária. Confira autor, campos SEO, créditos e direitos de uso. O envio cria rascunho e confirma os metadados antes de publicar ou agendar.
+5. Em **Agendar**, selecione data e hora de Brasília, com pelo menos dois minutos de antecedência. O WordPress executa a publicação, desde que o WP-Cron funcione. As opções Publicar agora e Rascunho continuam disponíveis.
+6. Se desejar permitir novos cadastros, defina `REGISTRATION_CODE` no .env local e no Render, um código de convite secreto. Sem ele, novos cadastros ficam bloqueados; os usuários já cadastrados continuam fazendo login normalmente. `WORDPRESS_ALLOWED_AUTHOR_IDS` e `WORDPRESS_DEFAULT_AUTHOR_ID` são opcionais: sem configuração, a lista original de autores e o ID 58 são preservados.
+7. A meta descrição tem no máximo 140 caracteres (alvo 125–135), e a frase-chave tem no máximo quatro palavras e 45 caracteres. Os contadores e as validações atuam no navegador e no servidor. Se a IA não conseguir ajustar os campos, revise manualmente.
+8. A rota GET autenticada `/api/teste-wordpress` consulta autores e categorias, sem criar posts. Digitar TESTE no painel continua permitindo visualizar o exemplo fictício, sem envio real.
+
+O conteúdo abaixo documenta o fluxo original e a arquitetura da M1NewsTV AI. Em caso de diferença, prevalecem as instruções da versão 2.9.0 acima.
+
 **Assistente inteligente de redação e publicação para o M1NewsTV**
 
 Aplicação online
@@ -9,7 +27,7 @@ https://m1news-ai.onrender.com/
 
 O **M1News AI** é uma aplicação web desenvolvida para auxiliar o processo de produção de matérias jornalísticas do **M1NewsTV**, automatizando tarefas de preparação, organização e publicação de conteúdo.
 
-A aplicação recebe a URL de uma matéria, extrai seu conteúdo, utiliza inteligência artificial para gerar informações editoriais e de SEO e permite que o responsável revise o material antes de enviá-lo como **rascunho para o WordPress**.
+A aplicação recebe a URL de uma matéria, extrai seu conteúdo, utiliza inteligência artificial para gerar informações editoriais e de SEO e permite que o responsável revise o material antes de publicar, agendar ou salvá-lo como **rascunho para o WordPress**.
 
 ---
 

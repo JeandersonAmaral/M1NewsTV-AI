@@ -83,6 +83,7 @@ limparButton.addEventListener(
         // ========================================
 
         urlInput.value = "";
+        window.materiaFicticia = false;
 
         tituloInput.value = "";
 
@@ -91,6 +92,8 @@ limparButton.addEventListener(
         subtituloInput.value = "";
 
         editor.innerHTML = "";
+        window.limparAnaliseSEO?.();
+        document.getElementById("autorizacaoConteudo").checked = false;
 
 
         if (campoFraseChave) {
@@ -125,7 +128,7 @@ limparButton.addEventListener(
         // RESTAURAR AUTOR
         // ========================================
 
-        autorSelect.value = "58";
+        autorSelect.value = autorSelect.dataset.defaultAuthor || autorSelect.options[0]?.value || "";
 
 
         // ========================================
@@ -133,6 +136,7 @@ limparButton.addEventListener(
         // ========================================
 
         destinoSelect.value = "publish";
+        document.getElementById("dataAgendamento").value = "";
 
 
         // ========================================
@@ -159,6 +163,7 @@ limparButton.addEventListener(
 
             }
         );
+        atualizarCategoriaPrimaria();
 
 
         // ========================================
@@ -207,9 +212,7 @@ limparButton.addEventListener(
 
         enviarButton.disabled =
             false;
-
-        enviarButton.textContent =
-            "Enviar";
+        window.m1NewsSincronizarDestino();
 
 
         enviarButton.classList.remove(
@@ -220,7 +223,9 @@ limparButton.addEventListener(
 
         enviarButton.classList.add(
             "bg-slate-950",
-            "hover:bg-slate-800"
+            "hover:bg-slate-800",
+            "dark:bg-white",
+            "dark:hover:bg-gray-200"
         );
 
 

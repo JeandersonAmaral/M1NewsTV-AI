@@ -1,0 +1,53 @@
+M1NEWSTV — RECALCULAR SEO DE MATÉRIAS 1.1.0
+
+Instalação
+1. Faça backup do banco do WordPress.
+2. Plugins > Adicionar novo > Enviar plugin, selecione o ZIP.
+   Ative o plugin na M1NewsTV. Este pacote é separado do plugin Maricá ON.
+3. Para o modo automático, abra Posts > Todos os posts e clique uma vez em
+   "Ativar análise automática". A preferência é salva neste navegador, por usuário.
+   Nas próximas visitas, até cinco matérias pendentes da página visível serão
+   analisadas sequencialmente, e a ferramenta tenta atualizar as duas colunas SEO
+   sem recarregar a página. Se necessário, use "Atualizar lista".
+   O modo automático exige navegador moderno com Web Locks (Chrome/Edge atual)
+   em HTTPS. A análise começa somente com o painel aberto. Não é um cron ou
+   serviço em segundo plano; publicar pelo assistente com o wp-admin fechado
+   ainda deixa a análise pendente até abrir a lista.
+   Posts bloqueados para edição (inclusive pelo próprio usuário) são ignorados.
+   Se houver mais pendências, use "Verificar pendências" ou a ferramenta manual.
+   Desative a análise automática no mesmo botão a qualquer momento.
+4. Modo manual:
+   Ferramentas > M1NewsTV — SEO de Matérias.
+5. Marque UMA matéria de teste, confirme a revisão e clique em Recalcular selecionadas.
+6. Mantenha a página aberta e não edite as mesmas matérias em outra aba.
+7. Confira as notas e o índice no relatório e em Posts > Todos os posts.
+8. Se funcionar, selecione as demais. A ferramenta lista até 30 matérias com frase-chave
+   por página. Navegue pelas páginas para encontrar outras pendências.
+
+Não é necessário remover o plugin de categorias ou os plugins de integração com o Yoast.
+Não há alterações de conteúdo durante a ativação. A ferramenta usa o editor real do WordPress
+na página de análise; exige o Yoast ativo, permissão administrativa e acesso de edição.
+O cálculo ocorre com a versão do Yoast instalada. A ferramenta lê as pontuações geradas nos
+campos do Yoast ou nos metadados do editor de blocos. Não força nota verde. As notas existentes
+não são substituídas. São gravados somente os metadados faltantes de SEO/legibilidade.
+O índice do post é reconstruído com as classes do Yoast. Não chama wp_update_post, não muda
+intencionalmente nem datas, nem categorias, nem texto, nem status.
+Se outro editor alterar a matéria durante a execução, sua assinatura é conferida e a operação
+é rejeitada. Abra somente uma instância da ferramenta de cada vez. Se o índice não puder
+ser confirmado, o relatório avisa; não altere a matéria às cegas.
+As pontuações também podem permanecer cinzas se a análise estiver desabilitada, se não houver
+frase-chave, se o editor não funcionar no iframe ou se os campos do Yoast não estiverem disponíveis.
+Não processa posts protegidos com senha, noindex explícito, sem frase-chave, páginas ou anexos.
+O modo automático da versão 1.1.0 utiliza exatamente o mesmo cálculo e a mesma
+   validação de integridade da ferramenta manual. Não altera o assistente Node.js,
+   as configurações do Render nem outros plugins. Não force reanálises de notas
+   já existentes. Exige login administrativo, permissão para editar os posts e
+   a lista de matérias visível. O WordPress pode criar um bloqueio temporário de
+   edição durante a análise; não abra o mesmo post em outra aba.
+   Pontuação verde depende da qualidade avaliada pelo Yoast; cinza é ausência
+   de avaliação, e o resultado real pode ser vermelho, laranja ou verde.
+
+Compatibilidade: WordPress 6.x ou posterior, PHP 7.4+, Yoast SEO com campos de pontuação ou meta
+no editor. O editor precisa carregar na mesma origem do wp-admin. Se houver política de segurança
+que impeça iframes ou uma análise nova não se estabilizar em 45 s, o post é mantido pendente.
+Portado da versão 1.1.0 que usamos como referência. Valide uma matéria real na M1NewsTV, com backup, antes de ativar o modo automático.

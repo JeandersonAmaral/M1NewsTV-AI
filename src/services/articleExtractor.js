@@ -3,6 +3,7 @@ const { JSDOM } = require("jsdom");
 const { Readability } = require("@mozilla/readability");
 
 const logger = require("../utils/logger");
+const { extrairCreditoImagem } = require("./imageCredit");
 
 async function extrairMateria(url) {
 
@@ -435,7 +436,7 @@ async function extrairMateria(url) {
 
     const reader = new Readability(
 
-        dom.window.document
+        dom.window.document.cloneNode(true)
 
     );
 
@@ -696,6 +697,8 @@ async function extrairMateria(url) {
         html: article.content,
 
         imagem,
+
+        imagem_credito: extrairCreditoImagem(dom.window.document, imagem, url),
 
         url
 

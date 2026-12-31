@@ -36,95 +36,6 @@
 
 
     // ========================================
-    // LIMITES
-    // ========================================
-
-    const SEO_LIMITE_TITULO = 60;
-
-    const SEO_LIMITE_META_MINIMO = 140;
-
-    const SEO_LIMITE_META_MAXIMO = 160;
-
-
-    // ========================================
-    // CONTADOR DO TÍTULO
-    // ========================================
-
-    function atualizarContadorTitulo() {
-
-        if (
-            !seoTituloInput ||
-            !seoContadorTitulo
-        ) {
-
-            return;
-
-        }
-
-        const quantidade =
-            seoTituloInput.value.length;
-
-        seoContadorTitulo.textContent =
-            `${quantidade} / ${SEO_LIMITE_TITULO} caracteres`;
-
-        if (
-            quantidade === 0 ||
-            quantidade > SEO_LIMITE_TITULO
-        ) {
-
-            seoContadorTitulo.className =
-                "text-xs font-semibold text-red-600";
-
-        } else {
-
-            seoContadorTitulo.className =
-                "text-xs font-semibold text-emerald-600";
-
-        }
-
-    }
-
-
-    // ========================================
-    // CONTADOR DA META DESCRIÇÃO
-    // ========================================
-
-    function atualizarContadorMeta() {
-
-        if (
-            !seoMetaDescricaoInput ||
-            !seoContadorMeta
-        ) {
-
-            return;
-
-        }
-
-        const quantidade =
-            seoMetaDescricaoInput.value.length;
-
-        seoContadorMeta.textContent =
-            `${quantidade} / ${SEO_LIMITE_META_MAXIMO} caracteres`;
-
-        if (
-            quantidade >= SEO_LIMITE_META_MINIMO &&
-            quantidade <= SEO_LIMITE_META_MAXIMO
-        ) {
-
-            seoContadorMeta.className =
-                "text-xs font-semibold text-emerald-600";
-
-        } else {
-
-            seoContadorMeta.className =
-                "text-xs font-semibold text-red-600";
-
-        }
-
-    }
-
-
-    // ========================================
     // ANÁLISE SEO
     // ========================================
 
@@ -852,55 +763,61 @@
     }
 
 
-    // ========================================
-    // EVENTOS
-    // ========================================
+    window.exibirAnaliseSEO = exibirAnaliseSEO;
+    window.limparAnaliseSEO = limparAnaliseSEO;
+    window.obterAnaliseSEO = obterAnaliseSEO;
+})();
 
-    if (seoTituloInput) {
-
-        seoTituloInput.addEventListener(
-            "input",
-            atualizarContadorTitulo
-        );
-
+// Contadores e limites compartilhados com o servidor.
+(() => {
+    const { CAMPOS, contarPalavras, violacoes } = window.M1NewsLimites;
+    const campos = [];
+    const ids = { titulo: "contadorTitulo", meta_descricao: "contadorMeta" };
+    for (const [id, regra] of Object.entries(CAMPOS)) {
+        const input = document.getElementById(id);
+        if (!input) continue;
+        input.maxLength = regra.max;
+        let contador = document.getElementById(ids[id] || "contador-" + id);
+        if (!contador) {
+            contador = document.createElement("p");
+            contador.id = "contador-" + id;
+            input.insertAdjacentElement("afterend", contador);
+        }
+        const descricoes = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!descricoes.includes(contador.id)) descricoes.push(contador.id);
+        input.setAttribute("aria-describedby", descricoes.join(" "));
+        function atualizar() {
+            const quantidade = input.value.length;
+            const palavras = contarPalavras(input.value);
+            const excedeu = quantidade > regra.max || Boolean(regra.maxPalavras && palavras > regra.maxPalavras);
+            const curto = quantidade > 0 && regra.idealMin && quantidade < regra.idealMin;
+            contador.textContent = (regra.maxPalavras ? palavras + " / " + regra.maxPalavras + " palavras · " : "") + quantidade + " / " + regra.max + " caracteres" +
+                (excedeu ? " · Reduza o texto" : curto ? " · Ideal: 120–140" : "");
+            contador.className = "text-xs font-semibold " + (excedeu
+                ? "text-red-600 dark:text-red-400"
+                : curto ? "text-amber-700 dark:text-amber-400"
+                : quantidade ? "text-emerald-600 dark:text-emerald-400"
+                : "text-gray-500 dark:text-gray-400");
+            input.setAttribute("aria-invalid", String(excedeu));
+        }
+        input.addEventListener("input", atualizar);
+        campos.push({ id, input, atualizar });
     }
-
-    if (seoMetaDescricaoInput) {
-
-        seoMetaDescricaoInput.addEventListener(
-            "input",
-            atualizarContadorMeta
-        );
-
+    function atualizarTodos() {
+        campos.forEach(c => c.atualizar());
     }
-
-
-    // ========================================
-    // DISPONIBILIZAR PARA OUTROS MÓDULOS
-    // ========================================
-
-    window.atualizarContadorTitulo =
-        atualizarContadorTitulo;
-
-    window.atualizarContadorMeta =
-        atualizarContadorMeta;
-
-    window.exibirAnaliseSEO =
-        exibirAnaliseSEO;
-
-    window.limparAnaliseSEO =
-        limparAnaliseSEO;
-
-    window.obterAnaliseSEO =
-        obterAnaliseSEO;
-
-
-    // ========================================
-    // ATUALIZAÇÃO INICIAL
-    // ========================================
-
-    atualizarContadorTitulo();
-
-    atualizarContadorMeta();
-
+    window.atualizarContadoresSEO = atualizarTodos;
+    // Mantém compatibilidade com as rotinas de limpar, gerar e regenerar existentes.
+    window.atualizarContadorTitulo = atualizarTodos;
+    window.atualizarContadorMeta = atualizarTodos;
+    window.validarLimitesEditoriais = function () {
+        atualizarTodos();
+        const dados = Object.fromEntries(campos.map(c => [c.id, c.input.value]));
+        const erros = violacoes(dados);
+        if (!erros.length) return true;
+        alert("Ajuste os campos antes de enviar:\n\n" + erros.map(e => e.mensagem).join("\n"));
+        document.getElementById(erros[0].campo)?.focus();
+        return false;
+    };
+    atualizarTodos();
 })();

@@ -170,7 +170,8 @@ registerForm.addEventListener(
 
                         body: JSON.stringify({
                             username,
-                            password: senha
+                            password: senha,
+                            convite: document.getElementById("convite").value
                         })
                     }
                 );
@@ -202,7 +203,7 @@ registerForm.addEventListener(
             // ========================================
 
             mostrarMensagem(
-                "Conta criada com sucesso! Redirecionando para o login...",
+                "Conta criada com sucesso! Redirecionando para a tela de acesso...",
                 true
             );
 

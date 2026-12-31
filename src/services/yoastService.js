@@ -14,13 +14,14 @@ const {
 
 const yoastPtBR =
     require("../translations/yoast-pt_BR.json");
+const complementoPtBR = require("../translations/yoast-pt_BR-complemento.json");
 
 // ==================================================
 // CARREGAR TRADUÇÕES DO YOAST
 // ==================================================
 
 setLocaleData(
-    yoastPtBR.locale_data["wordpress-seo"],
+    { ...yoastPtBR.locale_data["wordpress-seo"], ...complementoPtBR },
     "wordpress-seo"
 );
 

@@ -7,11 +7,18 @@ const AUTORES = {
     M1NEWS: { id: 1, nome: "M1NewsTV" }
 };
 
-const AUTORES_PERMITIDOS = Object.values(AUTORES).map(autor => autor.id);
+function parseIds(valor) {
+    return [...new Set(String(valor || "").split(",").map(id => Number(id.trim())).filter(id => Number.isSafeInteger(id) && id > 0))];
+}
 
-const AUTOR_PADRAO = AUTORES.AI.id;
+const idsConfigurados = String(process.env.WORDPRESS_ALLOWED_AUTHOR_IDS || "").trim();
+const AUTORES_PERMITIDOS = idsConfigurados ? parseIds(idsConfigurados) : Object.values(AUTORES).map(autor => autor.id);
+if (!AUTORES_PERMITIDOS.length) throw Error("Configure pelo menos um ID válido de autor da M1NewsTV.");
+
+const AUTOR_PADRAO = Number(process.env.WORDPRESS_DEFAULT_AUTHOR_ID || AUTORES.AI.id);
 
 module.exports = {
+    parseIds,
     AUTORES,
     AUTORES_PERMITIDOS,
     AUTOR_PADRAO

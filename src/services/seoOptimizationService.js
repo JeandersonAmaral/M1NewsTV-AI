@@ -6,6 +6,8 @@ const {
     otimizarCamposSEO
 } = require("./aiService");
 
+const limites = require("../../public/js/modules/limites");
+
 const logger =
     require("../utils/logger");
 
@@ -13,8 +15,15 @@ const logger =
 // CONFIGURAÇÃO
 // ==================================================
 
-const MAX_CICLOS =
-    3;
+// Só recomendamos mudanças que podem ser feitas nos campos editoriais.
+// Links, tamanho do texto e outras regras que exigem mudar o corpo não
+// justificam uma nova chamada à IA. O Yoast continua exibindo todas elas.
+const AVALIACOES_AJUSTAVEIS = new Set([
+    "introductionKeyword", "keyphraseLength", "keyphraseDensity",
+    "subheadingsKeyword", "keyphraseInSEOTitle", "slugKeyword",
+    "metaDescriptionKeyword", "metaDescriptionLength", "imageKeyphrase"
+]);
+const MAX_CONTEXTO_SEO = 5000;
 
 // ==================================================
 // CAMPOS QUE PODEM SER ALTERADOS
@@ -33,17 +42,22 @@ const CAMPOS_PERMITIDOS = [
 // MONTAR CONTEÚDO PARA ANÁLISE
 // ==================================================
 
+function escaparHTML(valor) {
+    return String(valor || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function montarConteudoAnalise(
     subtitulo,
     corpoOriginal,
-    fonte
+    fonte,
+    url
 ) {
 
     const subtituloHTML =
-        `<h1 style="text-align: center;"><strong>${subtitulo || ""}</strong></h1>`;
+        `<h1 style="text-align: center;"><strong>${escaparHTML(subtitulo)}</strong></h1>`;
 
     const fonteHTML =
-        `<p><strong>Fonte: ${fonte || ""}</strong></p>`;
+        `<p><strong>Fonte:</strong> <a href="${escaparHTML(url)}" rel="noopener noreferrer">${escaparHTML(fonte)}</a></p>`;
 
     return [
         subtituloHTML,
@@ -81,36 +95,36 @@ function prepararMateriaParaIA(materia) {
 // RESUMIR RESULTADOS DO YOAST
 // ==================================================
 
-function resumirResultadosSEO(resultados) {
-
-    if (!Array.isArray(resultados)) {
-        return [];
-    }
-
-    return resultados.map(resultado => ({
-
-        identificador:
-            resultado._identifier || "",
-
-        pontuacao:
-            resultado.score ?? null,
-
-        mensagem:
-            typeof resultado.text === "string"
-                ? resultado.text.slice(0, 500)
-                : ""
-
+function resumirResultadosSEO(resultados, materia) {
+    if (!Array.isArray(resultados)) return [];
+    return resultados.filter(resultado =>
+        AVALIACOES_AJUSTAVEIS.has(resultado._identifier) &&
+        (resultado._identifier !== "imageKeyphrase" || Boolean(materia.imagem)) &&
+        Number.isFinite(resultado.score) && resultado.score < 8
+    ).map(resultado => ({
+        identificador: resultado._identifier,
+        pontuacao: resultado.score,
+        mensagem: typeof resultado.text === "string"
+            ? resultado.text.replace(/<[^>]*>/g, "").slice(0, 300) : ""
     }));
+}
 
+function deficitSEO(resultados) {
+    return resultados.reduce((total, resultado) => total + 8 - resultado.pontuacao, 0);
 }
 
 // ==================================================
 // GARANTIR CAMPOS SEGUROS
 // ==================================================
 
+function normalizarTitulo(texto) {
+    return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\s]/g,"").replace(/\s+/g," ").trim();
+}
+
 function preservarCamposPermitidos(
     materiaAtual,
-    resultadoIA
+    resultadoIA,
+    tituloOriginal
 ) {
 
     const materiaAtualizada = {
@@ -133,7 +147,9 @@ function preservarCamposPermitidos(
 
         if (
             typeof resultadoIA[campo] === "string" &&
-            resultadoIA[campo].trim()
+            resultadoIA[campo].trim() &&
+            !limites.violacoes({[campo]:resultadoIA[campo].trim()}).length &&
+            !(campo === "titulo" && normalizarTitulo(resultadoIA[campo]) === normalizarTitulo(tituloOriginal))
         ) {
 
             materiaAtualizada[campo] =
@@ -189,177 +205,64 @@ function executarAnaliseSEO(
 async function otimizarMateriaSEO({
     materia,
     corpoOriginal,
-    fonte
+    textoOriginal,
+    fonte,
+    url,
+    tituloOriginal
 }) {
+    const materiaAtual = { ...materia };
+    const analisar = m => executarAnaliseSEO(m,
+        montarConteudoAnalise(m.subtitulo, corpoOriginal, fonte, url));
 
-    let materiaAtual = {
-        ...materia
-    };
-
-    let analiseFinal = null;
-
-    for (
-        let ciclo = 1;
-        ciclo <= MAX_CICLOS;
-        ciclo++
-    ) {
-
-        logger.info(
-            `Iniciando análise SEO - ciclo ${ciclo}/${MAX_CICLOS}...`
-        );
-
-        // ==========================================
-        // CONTEÚDO PARA ANÁLISE LOCAL DO YOAST
-        // ==========================================
-
-        const conteudo =
-            montarConteudoAnalise(
-                materiaAtual.subtitulo,
-                corpoOriginal,
-                fonte
-            );
-
-        // ==========================================
-        // ANALISAR SEO
-        // ==========================================
-
-        const analiseSEO =
-            executarAnaliseSEO(
-                materiaAtual,
-                conteudo
-            );
-
-        if (!analiseSEO.sucesso) {
-
-            logger.warn(
-                "Não foi possível realizar a análise SEO. Mantendo matéria atual."
-            );
-
-            return {
-                materia: materiaAtual,
-                analiseSEO
-            };
-
-        }
-
-        analiseFinal =
-            analiseSEO;
-
-        logger.info(
-            `Análise SEO concluída no ciclo ${ciclo}.`
-        );
-
-        // ==========================================
-        // PREPARAR RESULTADOS PARA A IA
-        // ==========================================
-
-        const resultadosResumidos =
-            resumirResultadosSEO(
-                analiseSEO.resultados
-            );
-
-        // ==========================================
-        // ENVIAR SOMENTE CAMPOS SEO PARA A IA
-        // ==========================================
-
-        const materiaParaIA =
-            prepararMateriaParaIA(
-                materiaAtual
-            );
-
-        const resultadoIA =
-            await otimizarCamposSEO(
-                materiaParaIA,
-                resultadosResumidos
-            );
-
-        // ==========================================
-        // APLICAR SOMENTE CAMPOS PERMITIDOS
-        // ==========================================
-
-        const materiaOtimizada =
-            preservarCamposPermitidos(
-                materiaAtual,
-                resultadoIA
-            );
-
-        // ==========================================
-        // VERIFICAR ALTERAÇÕES
-        // ==========================================
-
-        let houveAlteracao =
-            false;
-
-        for (
-            const campo
-            of CAMPOS_PERMITIDOS
-        ) {
-
-            if (
-                materiaOtimizada[campo] !==
-                materiaAtual[campo]
-            ) {
-
-                houveAlteracao = true;
-
-                logger.info(
-                    `SEO: campo "${campo}" otimizado.`
-                );
-
-            }
-
-        }
-
-        materiaAtual =
-            materiaOtimizada;
-
-        // ==========================================
-        // NADA MAIS PARA OTIMIZAR
-        // ==========================================
-
-        if (!houveAlteracao) {
-
-            logger.info(
-                "SEO: IA não identificou novas alterações necessárias."
-            );
-
-            break;
-
-        }
-
+    logger.info("Iniciando análise SEO local...");
+    const analiseSEO = analisar(materiaAtual);
+    const resultadoInicial = { materia: materiaAtual, analiseSEO };
+    if (!analiseSEO.sucesso) {
+        logger.warn("Não foi possível realizar a análise SEO. Mantendo matéria atual.");
+        return resultadoInicial;
     }
 
-    // ==================================================
-    // ANÁLISE FINAL
-    // ==================================================
+    const problemas = resumirResultadosSEO(analiseSEO.resultados, materiaAtual);
+    const errosAntes = limites.violacoes(materiaAtual).filter(e => CAMPOS_PERMITIDOS.includes(e.campo));
+    if (!problemas.length && !errosAntes.length) {
+        logger.info("SEO: nenhuma correção automática necessária nos campos editoriais.");
+        return resultadoInicial;
+    }
 
-    const conteudoFinalAnalise =
-        montarConteudoAnalise(
-            materiaAtual.subtitulo,
-            corpoOriginal,
-            fonte
-        );
-
-    analiseFinal =
-        executarAnaliseSEO(
-            materiaAtual,
-            conteudoFinalAnalise
-        );
-
-    logger.info(
-        "Otimização SEO automática concluída."
-    );
-
-    return {
-
-        materia:
-            materiaAtual,
-
-        analiseSEO:
-            analiseFinal
-
+    const materiaParaIA = {
+        ...prepararMateriaParaIA(materiaAtual),
+        conteudo: String(textoOriginal || String(corpoOriginal || "").replace(/<[^>]*>/g, " "))
+            .replace(/\s+/g, " ").trim().slice(0, MAX_CONTEXTO_SEO)
     };
+    let resultadoIA;
+    try {
+        logger.info("SEO: uma única tentativa de otimização complementar (até 15 segundos, sem novas tentativas).");
+        resultadoIA = await otimizarCamposSEO(materiaParaIA, problemas);
+    } catch (erro) {
+        logger.warn("Otimização SEO interrompida; matéria inicial preservada: " + erro.message);
+        return resultadoInicial;
+    }
 
+    const materiaOtimizada = preservarCamposPermitidos(materiaAtual, resultadoIA, tituloOriginal);
+    if (!CAMPOS_PERMITIDOS.some(campo => materiaAtual[campo] !== materiaOtimizada[campo])) {
+        logger.info("SEO: nenhuma alteração válida sugerida.");
+        return resultadoInicial;
+    }
+
+    // Confirma o resultado com o Yoast real, sem outra chamada ao modelo.
+    const analiseFinal = analisar(materiaOtimizada);
+    const errosDepois = limites.violacoes(materiaOtimizada).filter(e => CAMPOS_PERMITIDOS.includes(e.campo));
+    if (!analiseFinal.sucesso || (errosDepois.length >= errosAntes.length &&
+        deficitSEO(resumirResultadosSEO(analiseFinal.resultados, materiaOtimizada)) > deficitSEO(problemas))) {
+        logger.info("SEO: proposta não melhorou a análise ou não pôde ser confirmada. Mantendo a análise inicial.");
+        return resultadoInicial;
+    }
+
+    for (const campo of CAMPOS_PERMITIDOS) {
+        if (materiaAtual[campo] !== materiaOtimizada[campo]) logger.info(`SEO: campo "${campo}" otimizado.`);
+    }
+    logger.info("Otimização SEO automática concluída.");
+    return { materia: materiaOtimizada, analiseSEO: analiseFinal };
 }
 
 // ==================================================

@@ -10,7 +10,11 @@ const User = require("../models/User");
 
 async function cadastrarUsuario(req, res, next) {
     try {
-        const { username, password } = req.body;
+        const { username, password, convite } = req.body;
+        const conviteEsperado = process.env.REGISTRATION_CODE;
+        if (!conviteEsperado || typeof convite !== "string" || convite !== conviteEsperado) {
+            return res.status(403).json({ sucesso: false, mensagem: "Cadastro restrito à equipe. Informe um código de convite válido." });
+        }
 
         // ========================================
         // VALIDAÇÃO

@@ -6,7 +6,7 @@
 // - Coletar os dados atuais da matéria
 // - Coletar tags e categorias
 // - Validar os dados
-// - Confirmar rascunho ou publicação
+// - Confirmar rascunho, publicação ou agendamento
 // - Enviar a matéria para o WordPress
 // - Exibir o resultado do envio
 // ========================================
@@ -60,6 +60,9 @@ botaoEnvio.addEventListener(
         const destino =
             destinoSelect.value;
 
+        const dataAgendamento =
+            destino === "future" ? document.getElementById("dataAgendamento").value : undefined;
+
         // ========================================
         // METADADOS DA IMAGEM
         // ========================================
@@ -98,12 +101,27 @@ botaoEnvio.addEventListener(
             )
                 .map(
                     checkbox =>
-                        checkbox.value
+                        Number(checkbox.dataset.categoriaId)
                 );
+        const categoriaPrimaria = Number(document.getElementById("categoriaPrimaria").value);
 
         // ========================================
         // VALIDAÇÃO
         // ========================================
+
+        if (window.materiaFicticia || urlInput.value.trim().toUpperCase() === "TESTE") {
+            alert("O modo TESTE é fictício e não pode ser enviado ao WordPress.");
+            return;
+        }
+        if (!document.getElementById("autorizacaoConteudo").checked) {
+            alert("Confirme a revisão e as permissões de uso do texto e da imagem antes de enviar.");
+            return;
+        }
+        if (!Number.isInteger(autorId) || autorId <= 0) {
+            alert("Carregue os autores do WordPress e selecione um autor válido.");
+            return;
+        }
+        if (!window.validarLimitesEditoriais()) return;
 
         if (!titulo) {
 
@@ -129,14 +147,36 @@ botaoEnvio.addEventListener(
 
         }
 
+        if (!categoriasSelecionadas.length) {
+            alert("Selecione pelo menos uma categoria.");
+            return;
+        }
+        if (!categoriasSelecionadas.includes(categoriaPrimaria)) {
+            alert("Escolha a categoria primária entre as categorias selecionadas.");
+            document.getElementById("categoriaPrimaria").focus();
+            return;
+        }
+
         // ========================================
         // CONFIRMAÇÃO
         // ========================================
 
+        if (destino === "future") {
+            try {
+                window.M1NewsAgendamento.validar(dataAgendamento);
+            } catch (error) {
+                alert(error.message);
+                document.getElementById("dataAgendamento").focus();
+                return;
+            }
+        }
+
         const confirmar = confirm(
             destino === "publish"
                 ? "Deseja publicar esta matéria no WordPress?"
-                : "Deseja enviar esta matéria para o WordPress como rascunho?"
+                : destino === "future"
+                    ? "Deseja agendar esta matéria para " + window.M1NewsAgendamento.formatar(dataAgendamento) + "?"
+                    : "Deseja enviar esta matéria para o WordPress como rascunho?"
         );
 
         if (!confirmar) {
@@ -188,11 +228,15 @@ botaoEnvio.addEventListener(
                             autorId,
 
                             destino,
+                            ...(destino === "future" ? { dataAgendamento } : {}),
+                            revisado: true,
 
                             tags,
 
                             categorias:
                                 categoriasSelecionadas,
+
+                            categoriaPrimaria,
 
                             imagem:
                                 obterImagemMateria() ||
@@ -245,12 +289,14 @@ botaoEnvio.addEventListener(
             // ========================================
 
             const foiPublicado =
-                destino === "publish";
+                data.status === "publish";
+            const foiAgendado =
+                data.status === "future";
 
             botaoEnvio.textContent =
                 foiPublicado
                     ? "Post publicado ✓"
-                    : "Rascunho criado ✓";
+                    : foiAgendado ? "Matéria agendada ✓" : "Rascunho criado ✓";
 
             botaoEnvio.classList.remove(
                 "bg-slate-950",
@@ -299,7 +345,7 @@ botaoEnvio.addEventListener(
             abrirRascunho.textContent =
                 foiPublicado
                     ? "Abrir post no WordPress →"
-                    : "Abrir rascunho no WordPress →";
+                    : foiAgendado ? "Editar matéria agendada no WordPress →" : "Abrir rascunho no WordPress →";
 
             abrirRascunho.className =
                 "inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50";
@@ -315,7 +361,9 @@ botaoEnvio.addEventListener(
             alert(
                 foiPublicado
                     ? `Post publicado com sucesso!\n\nID: ${data.id}`
-                    : `Rascunho criado com sucesso!\n\nID: ${data.id}`
+                    : foiAgendado
+                        ? `Matéria agendada com sucesso!\n\n${window.M1NewsAgendamento.formatar(dataAgendamento)}\nID: ${data.id}`
+                        : `Rascunho criado com sucesso!\n\nID: ${data.id}`
             );
 
         } catch (error) {
@@ -335,9 +383,33 @@ botaoEnvio.addEventListener(
 
             botaoEnvio.textContent =
                 textoOriginal;
+            window.m1NewsSincronizarDestino();
 
         }
 
     }
 );
 
+
+
+// Mantém o texto do botão de acordo com o modo selecionado.
+(() => {
+    const selector = document.getElementById("destino");
+    const button = document.getElementById("enviar");
+    const painel = document.getElementById("camposAgendamento");
+    const campo = document.getElementById("dataAgendamento");
+    const atualizarMinimo = () => { campo.min = window.M1NewsAgendamento.minimo(); };
+    campo.addEventListener("focus", atualizarMinimo);
+    window.m1NewsSincronizarDestino = () => {
+        const agendando = selector.value === "future";
+        painel.classList.toggle("hidden", !agendando);
+        campo.disabled = !agendando;
+        campo.required = agendando;
+        if (agendando) atualizarMinimo();
+        if (button.disabled) return;
+        button.textContent = agendando ? "Agendar matéria" :
+            selector.value === "publish" ? "Publicar matéria" : "Enviar rascunho";
+    };
+    selector?.addEventListener("change", window.m1NewsSincronizarDestino);
+    window.m1NewsSincronizarDestino();
+})();

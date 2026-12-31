@@ -8,7 +8,8 @@ const { extrairMateria } =
 
 const {
     enviarMateriaParaWordPress,
-    obterAutoresPermitidos
+    obterAutoresPermitidos,
+    obterCategoriasDisponiveis
 } = require("../services/wordpressService");
 
 const { validarUrl } =
@@ -16,6 +17,7 @@ const { validarUrl } =
 
 const logger =
     require("../utils/logger");
+const agendamento = require("../../public/js/modules/agendamento");
 
 const {
     otimizarMateriaSEO
@@ -65,17 +67,22 @@ function identificarFonte(url) {
 // MONTAR CONTEÚDO FINAL
 // ========================================
 
+function escaparHTML(valor) {
+    return String(valor || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
 function montarConteudoFinal(
     subtitulo,
     corpoOriginal,
-    fonte
+    fonte,
+    url
 ) {
 
     const subtituloHTML =
-        `<h1 style="text-align: center;"><strong>${subtitulo}</strong></h1>`;
+        `<h1 style="text-align: center;"><strong>${escaparHTML(subtitulo)}</strong></h1>`;
 
     const fonteHTML =
-        `<p><strong>Fonte: ${fonte}</strong></p>`;
+        `<p><strong>Fonte:</strong> <a href="${escaparHTML(url)}" rel="noopener noreferrer">${escaparHTML(fonte)}</a></p>`;
 
     return [
         subtituloHTML,
@@ -84,6 +91,10 @@ function montarConteudoFinal(
     ].join("\n\n");
 
 }
+
+// ========================================
+// LISTAR AUTORES
+// ========================================
 
 // ========================================
 // LISTAR AUTORES
@@ -100,7 +111,8 @@ async function listarAutores(req, res) {
 
             sucesso: true,
 
-            autores
+            autores,
+            autorPadrao: autores.find(a => a.id === require("../services/autorService").AUTOR_PADRAO)?.id || autores[0].id
 
         });
 
@@ -185,13 +197,12 @@ async function gerarMateria(req, res) {
             "Gerando informações editoriais com IA..."
         );
 
+        const categoriasDisponiveis = await obterCategoriasDisponiveis();
         const materiaGerada =
             await gerarMateriaIA(
-
                 materiaOriginal.titulo,
-
-                materiaOriginal.texto
-
+                materiaOriginal.texto,
+                categoriasDisponiveis.map(c => c.name)
             );
 
         // ========================================
@@ -226,8 +237,11 @@ async function gerarMateria(req, res) {
 
                 corpoOriginal:
                     materiaOriginal.html,
+                textoOriginal: materiaOriginal.texto,
 
-                fonte
+                fonte,
+                url,
+                tituloOriginal: materiaOriginal.titulo
 
             });
 
@@ -264,7 +278,8 @@ async function gerarMateria(req, res) {
 
                 materiaOriginal.html,
 
-                fonte
+                fonte,
+                url
 
             );
 
@@ -303,7 +318,8 @@ async function gerarMateria(req, res) {
 
             materiaOriginal,
 
-            materiaGerada
+            materiaGerada,
+            categoriasDisponiveis
 
         });
 
@@ -435,6 +451,13 @@ async function regenerarCampo(req, res) {
 // ========================================
 
 async function enviarMateria(req, res) {
+    const errosLimites = require("../../public/js/modules/limites").violacoes(req.body);
+    if (errosLimites.length) {
+        return res.status(400).json({ sucesso: false, mensagem: errosLimites.map(e => e.mensagem).join("\n") });
+    }
+    if (req.body.revisado !== true) {
+        return res.status(400).json({ sucesso: false, mensagem: "Confirme a revisão editorial e as permissões de uso antes de enviar." });
+    }
 
     const {
         titulo,
@@ -443,6 +466,7 @@ async function enviarMateria(req, res) {
         slug,
         tags,
         categorias,
+        categoriaPrimaria,
         frase_chave,
         meta_descricao,
         imagem,
@@ -451,8 +475,17 @@ async function enviarMateria(req, res) {
         imagem_legenda,
         imagem_descricao,
         autorId,
-        destino
+        destino,
+        dataAgendamento
     } = req.body;
+
+    if (destino === "future") {
+        try {
+            agendamento.validar(dataAgendamento);
+        } catch (error) {
+            return res.status(400).json({ sucesso: false, mensagem: error.message });
+        }
+    }
 
     // ========================================
     // VALIDAR CAMPOS
@@ -461,12 +494,9 @@ async function enviarMateria(req, res) {
     if (!titulo) {
 
         return res.status(400).json({
-
             sucesso: false,
-
             mensagem:
                 "O título da matéria é obrigatório."
-
         });
 
     }
@@ -474,21 +504,24 @@ async function enviarMateria(req, res) {
     if (!conteudo) {
 
         return res.status(400).json({
-
             sucesso: false,
-
             mensagem:
                 "O conteúdo da matéria está vazio."
-
         });
 
     }
 
-    try {
+    if (!Array.isArray(categorias) || !categorias.length ||
+        !categorias.every(id => Number.isSafeInteger(id) && id > 0) ||
+        !categorias.includes(categoriaPrimaria)) {
+        return res.status(400).json({ sucesso: false, mensagem: "Escolha uma categoria primária entre as categorias selecionadas." });
+    }
 
-        // ========================================
-        // ENVIAR MATÉRIA
-        // ========================================
+    // ========================================
+    // ENVIAR MATÉRIA
+    // ========================================
+
+    try {
 
         logger.info(
             `Enviando matéria para o WordPress: ${titulo}`
@@ -498,34 +531,22 @@ async function enviarMateria(req, res) {
             await enviarMateriaParaWordPress({
 
                 titulo,
-
                 conteudo,
-
                 descricao,
-
                 slug,
-
                 tags,
-
                 categorias,
-
+                categoriaPrimaria,
                 frase_chave,
-
                 meta_descricao,
-
                 imagem,
-
                 imagem_titulo,
-
                 alt_text,
-
                 imagem_legenda,
-
                 imagem_descricao,
-
                 autorId,
-
-                destino
+                destino,
+                dataAgendamento
 
             });
 
@@ -581,42 +602,9 @@ async function testarWordPress(req, res) {
             "Executando teste de integração com WordPress..."
         );
 
-        const resultado =
-            await enviarMateriaParaWordPress({
-
-                titulo:
-                    "Teste M1NewsTV AI",
-
-                conteudo:
-                    "<p>Este é um rascunho de teste criado pelo M1NewsTV AI.</p>",
-
-                descricao:
-                    "Rascunho de teste da integração com o WordPress.",
-
-                slug:
-                    "teste-m1newstv-ai"
-
-            });
-
-        logger.info(
-            `Teste do WordPress concluído: ID ${resultado.id}`
-        );
-
-        return res.json({
-
-            sucesso: true,
-
-            id:
-                resultado.id,
-
-            link:
-                resultado.link,
-
-            status:
-                resultado.status
-
-        });
-
+        const [autores, categorias] = await Promise.all([obterAutoresPermitidos(), obterCategoriasDisponiveis()]);
+        return res.json({ sucesso: true, autores: autores.length, categorias: categorias.length,
+            mensagem: "Conexão com WordPress verificada (nenhum post criado)." });
     } catch (error) {
 
         logger.error(

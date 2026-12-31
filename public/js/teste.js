@@ -454,6 +454,11 @@
                 event.preventDefault();
 
                 event.stopImmediatePropagation();
+                window.materiaFicticia = true;
+                window.limparAnaliseSEO?.();
+                document.getElementById("dataAgendamento").value = "";
+                document.getElementById("autorizacaoConteudo").checked = false;
+                renderizarCategorias(categoriasDeTeste);
 
 
                 console.log(
@@ -721,6 +726,10 @@
 
                 window.materiaAltTextTeste =
                     materiaTeste.alt_text;
+
+                atualizarCategoriaPrimaria();
+                window.atualizarContadoresSEO();
+                window.m1NewsSincronizarDestino();
 
                 console.log(
                     "[TESTE] Alt text:",

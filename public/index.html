@@ -105,7 +105,7 @@
 
                     <span class="h-2 w-2 rounded-full bg-amber-500"></span>
 
-                    v2.8 - Beta
+                    v2.9.0 - Beta
 
                 </div>
 
@@ -113,7 +113,7 @@
                     id="sair"
                     type="button"
                     class="rounded-xl border border-gray-700 bg-gray-900 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white">
-                    Logout
+                    Sair
                 </button>
 
             </div>
@@ -254,7 +254,7 @@
 
                         <input
                             type="text"
-                            id="titulo"
+                            id="titulo" maxlength="60"
                             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg font-semibold text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700">
 
                     </div>
@@ -274,7 +274,7 @@
                             <div class="flex items-center gap-3">
 
                                 <span class="text-xs text-slate-400">
-                                    Será exibido junto a imagem destacada na Home
+                                    Será exibido junto à imagem destacada na página inicial.
                                 </span>
 
                                 <button
@@ -290,7 +290,7 @@
                         </div>
 
                         <textarea
-                            id="descricao"
+                            id="descricao" maxlength="160"
                             rows="3"
                             class="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700"></textarea>
 
@@ -327,7 +327,7 @@
                         </div>
 
                         <textarea
-                            id="subtitulo"
+                            id="subtitulo" maxlength="150"
                             rows="3"
                             class="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700"></textarea>
 
@@ -395,9 +395,7 @@
                             id="autor"
                             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700">
 
-                            <option value="58">
-                                M1NewsTV AI
-                            </option>
+                            <option value="">Carregando autores...</option>
 
                         </select>
 
@@ -475,7 +473,7 @@
                         <img
                             id="previewImagem"
                             src=""
-                            alt="Preview da imagem da matéria"
+                            alt="Prévia da imagem da matéria"
                             class="block h-auto w-full object-contain">
 
                     </div>
@@ -583,6 +581,12 @@
                         id="categorias"
                         class="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
                     </div>
+                    <div class="mt-4 border-t border-slate-200 pt-4 dark:border-gray-800">
+                        <label for="categoriaPrimaria" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-gray-300">Categoria primária (Yoast SEO)</label>
+                        <select id="categoriaPrimaria" disabled class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                            <option value="">Selecione as categorias acima</option>
+                        </select>
+                    </div>
 
                 </section>
 
@@ -646,7 +650,7 @@
 
                         <input
                             type="text"
-                            id="frase_chave"
+                            id="frase_chave" maxlength="45"
                             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700">
 
                     </div>
@@ -660,13 +664,13 @@
                             <label
                                 for="slug"
                                 class="block text-sm font-semibold text-slate-700 dark:text-gray-300">
-                                Slug
+                                Endereço amigável (slug)
                             </label>
 
                             <button
                                 id="regenerarSlug"
                                 type="button"
-                                title="Regenerar slug"
+                                title="Regenerar endereço amigável"
                                 class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white">
                                 ↻ Regenerar
                             </button>
@@ -675,7 +679,7 @@
 
                         <input
                             type="text"
-                            id="slug"
+                            id="slug" maxlength="75"
                             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700">
 
                     </div>
@@ -695,7 +699,7 @@
                             <div class="flex items-center gap-3">
 
                                 <span id="contadorMeta" class="text-xs text-slate-400">
-                                    0 / 160 caracteres
+                                    0 / 140 caracteres
                                 </span>
 
                                 <button
@@ -711,7 +715,7 @@
                         </div>
 
                         <textarea
-                            id="meta_descricao"
+                            id="meta_descricao" maxlength="140"
                             rows="3"
                             class="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700"></textarea>
 
@@ -725,6 +729,21 @@
             <!-- ENVIO DA MATÉRIA -->
             <!-- ======================================== -->
 
+<label class="flex items-start gap-3 text-sm font-medium"><input id="autorizacaoConteudo" type="checkbox" class="mt-1"> <span>Revisei o material e tenho autorização ou licença para reutilizar o texto e a imagem, quando aplicável.</span></label>
+            <p class="my-4 text-sm text-slate-500 dark:text-gray-400">Revise o conteúdo, os dados e os créditos. Reproduza textos e imagens externos apenas quando tiver autorização ou licença compatível.</p>
+            <div id="camposAgendamento" class="hidden mb-4 rounded-xl border border-slate-200 p-4 dark:border-gray-700">
+                <label for="dataAgendamento" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-gray-300">
+                    Data e hora da publicação
+                </label>
+                <input
+                    id="dataAgendamento"
+                    type="datetime-local"
+                    step="60"
+                    disabled
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700 sm:w-auto"
+                    aria-describedby="ajudaAgendamento">
+                <p id="ajudaAgendamento" class="mt-2 text-xs text-slate-500 dark:text-gray-400">Horário de Brasília (UTC-3). Agende com pelo menos 2 minutos de antecedência.</p>
+            </div>
             <section class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
 
                 <div class="flex items-center gap-2">
@@ -739,12 +758,15 @@
                         id="destino"
                         class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-700">
 
-                        <option value="publish">
-                            Post
+                        <option value="publish" selected>
+                            Publicar agora
                         </option>
 
                         <option value="draft">
                             Rascunho
+                        </option>
+                        <option value="future">
+                            Agendar
                         </option>
 
                     </select>
@@ -755,7 +777,7 @@
                     id="enviar"
                     type="button"
                     class="rounded-xl bg-slate-950 px-7 py-3 font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200">
-                    Enviar
+                    Publicar matéria
                 </button>
 
                 <button
@@ -776,9 +798,11 @@
     <script src="/js/modules/links.js"></script>
     <script src="/js/modules/categorias.js"></script>
     <script src="/js/modules/tags.js"></script>
+    <script src="/js/modules/limites.js"></script>
     <script src="/js/modules/seo.js"></script>
     <script src="/js/modules/imagemCapa.js"></script>
     <script src="/js/modules/autores.js"></script>
+    <script src="/js/modules/agendamento.js"></script>
     <script src="/js/modules/envio.js"></script>
     <script src="/js/modules/limpar.js"></script>
     <script src="/js/app.js"></script>

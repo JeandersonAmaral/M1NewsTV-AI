@@ -1,0 +1,18 @@
+M1NewsTV AI — Categoria primária e Yoast REST 1.0.0
+
+1. No WordPress da M1NewsTV, instale e ative o Yoast SEO.
+2. Plugins > Adicionar novo > Enviar plugin > selecione m1newstv-ai-yoast-1.0.0.zip.
+3. Ative este plugin antes de usar a M1NewsTV AI 2.9.0.
+4. Faça uma matéria de teste como rascunho e confira a categoria primária,
+   a frase-chave foco e a meta descrição no editor do WordPress.
+5. Use o plugin M1NewsTV — Recalcular SEO de Matérias separadamente para
+   obter as pontuações reais do Yoast.
+
+O plugin não altera conteúdo durante a ativação. Permite editar três
+metadados pela API REST somente com as permissões WordPress existentes
+para editar o post. A rota de disponibilidade é
+/wp-json/m1newstv-ai/v1/categoria-primaria e exige edit_posts.
+
+Se já houver outro código registrando os mesmos metadados, revise
+possíveis conflitos com o administrador. Não copie credenciais de outro
+portal. Não força notas do Yoast; não substitui o Yoast SEO.
